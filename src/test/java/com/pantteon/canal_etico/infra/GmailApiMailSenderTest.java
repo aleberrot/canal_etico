@@ -111,6 +111,33 @@ class GmailApiMailSenderTest {
    .run(context->{assertNull(context.getStartupFailure());assertEquals(1,context.getBeansOfType(JavaMailSender.class).size());
     assertInstanceOf(GmailApiMailSender.class,context.getBean(JavaMailSender.class));});
  }
+ @Test void authorizationProbeRefreshesTokenWithoutSendingMail(){
+  var sender=sender("synthetic-refresh-token");assertNull(sender.authorizationProblem());
+  assertEquals(1,tokens.get());assertTrue(delivered.isEmpty());
+ }
+ @Test void authorizationProbeReportsRevocationAndMissingScopeWithoutSending(){
+  tokenStatus=400;tokenBody="{\"error\":\"invalid_grant\",\"error_description\":\"synthetic-secret\"}";
+  assertEquals("GMAIL_API_AUTHORIZATION_REQUIRED",sender("synthetic-refresh-token").authorizationProblem());
+  tokenStatus=200;tokenBody="{\"access_token\":\"synthetic-access-token\",\"token_type\":\"Bearer\",\"expires_in\":3600,\"scope\":\"unrelated.scope\"}";
+  assertEquals("GMAIL_API_SEND_SCOPE_MISSING",sender("synthetic-refresh-token").authorizationProblem());
+  assertTrue(delivered.isEmpty());
+ }
+ @Test void operatorDiagnosticDoesNotProcessQueueOrDiscloseCredentials(){
+  var sender=sender("synthetic-refresh-token");
+  @SuppressWarnings("unchecked") ObjectProvider<GmailApiMailSender> provider=mock(ObjectProvider.class);
+  when(provider.getIfAvailable()).thenReturn(sender);
+  var check=new GmailAuthorizationDiagnostics(email(sender,""),provider,false).inspect();
+  assertEquals("GMAIL_API_AUTHORIZATION_OK",check.status());assertFalse(check.deliveryEnabled());
+  assertEquals(3,check.recipientCount());assertTrue(delivered.isEmpty());assertEquals(1,tokens.get());
+  assertFalse(check.toString().contains("synthetic-secret"));assertFalse(check.toString().contains("example.invalid"));
+ }
+ @Test void operatorDiagnosticStopsBeforeOAuthWhenMessageConfigurationIsInvalid(){
+  var sender=sender("synthetic-refresh-token");
+  @SuppressWarnings("unchecked") ObjectProvider<GmailApiMailSender> provider=mock(ObjectProvider.class);
+  when(provider.getIfAvailable()).thenReturn(sender);
+  var check=new GmailAuthorizationDiagnostics(email(sender,"wrong@example.invalid"),provider,false).inspect();
+  assertEquals("GMAIL_API_FROM_MISMATCH",check.status());assertEquals(0,tokens.get());assertTrue(delivered.isEmpty());
+ }
  private static class MutableClock extends Clock {
   Instant now=Instant.parse("2026-11-28T17:00:00Z");
   public ZoneId getZone(){return ZoneOffset.UTC;}public Clock withZone(ZoneId zone){return this;}public Instant instant(){return now;}
