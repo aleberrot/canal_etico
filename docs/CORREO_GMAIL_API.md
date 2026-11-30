@@ -32,6 +32,8 @@ El titular ingresa los valores privados directamente en el panel autorizado del 
 
 ## Comprobación y activación
 
+Para comprobar la autorización desde el propio backend sin enviar mensajes, activar temporalmente `GMAIL_VALIDATE_ON_START=true` y conservar `NOTIFICATIONS_ENABLED=false`. Al arrancar se registra `Mail authorization check (no messages sent)` con un código sanitizado, estado de habilitación y cantidad de destinatarios. No se procesa la cola ni se imprimen direcciones, tokens, respuestas OAuth o secretos. El código `GMAIL_API_AUTHORIZATION_OK` confirma renovación de autorización, no recepción de correo. La validación está desactivada por defecto y no abre endpoints nuevos. Se puede desactivar después del diagnóstico para evitar nuevas comprobaciones en cada arranque.
+
 La ruta administrativa de estado continúa protegida y no revela direcciones, secretos ni tokens. La presencia de configuración no prueba que Google la haya aceptado: se requiere una prueba controlada de entrega con destinatario y contenido expresamente autorizados.
 
 Primero revisar el número de eventos pendientes y fallidos; activar la cola puede enviar avisos históricos pendientes. No reabrir ni reenviar eventos fallidos automáticamente como parte de esta configuración. Acordar qué eventos deben enviarse antes de habilitar el dispatcher. No crear denuncias reales para probar ni reintentar envíos sin conocer su estado.

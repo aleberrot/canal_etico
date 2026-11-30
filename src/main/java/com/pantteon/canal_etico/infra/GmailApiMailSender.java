@@ -49,6 +49,16 @@ public final class GmailApiMailSender extends JavaMailSenderImpl {
   return null;
  }
 
+ /** Explicit operator probe: renews authorization only. Never creates or sends a message. */
+ public synchronized String authorizationProblem(){
+  String problem=configurationProblem();if(problem!=null)return problem;
+  try{token();return null;}
+  catch(DeliveryException error){return error.code();}
+  catch(java.net.http.HttpTimeoutException error){return "GMAIL_API_TIMEOUT";}
+  catch(InterruptedException error){Thread.currentThread().interrupt();return "GMAIL_API_INTERRUPTED";}
+  catch(Exception error){return "GMAIL_API_TOKEN_FAILED";}
+ }
+
  @Override protected synchronized void doSend(MimeMessage[] messages,Object[] originalMessages){
   if(configurationProblem()!=null)throw new DeliveryException(configurationProblem());
   for(var message:messages){
@@ -89,6 +99,8 @@ public final class GmailApiMailSender extends JavaMailSenderImpl {
    throw new DeliveryException(code);
   }
   var data=json.readTree(response.body());String value=data.path("access_token").asText();
+  if(data.has("scope")&&!java.util.Arrays.asList(data.path("scope").asText().split("\\s+")).contains("https://www.googleapis.com/auth/gmail.send"))
+   throw new DeliveryException("GMAIL_API_SEND_SCOPE_MISSING");
   long expires=data.path("expires_in").asLong(0);
   if(value.isBlank()||value.contains("\r")||value.contains("\n")||expires<=0||!"Bearer".equalsIgnoreCase(data.path("token_type").asText()))
    throw new DeliveryException("GMAIL_API_INVALID_TOKEN_RESPONSE");
