@@ -11,6 +11,8 @@ public class NotificationDispatcher {
  private final NotificacionRepository repository;
  private final EmailService email;
  private final BusinessTime time;
+ @org.springframework.beans.factory.annotation.Value("${app.notifications.send-since:1970-01-01T00:00:00Z}")
+ private java.time.Instant sendSince=java.time.Instant.EPOCH;
  private final java.util.concurrent.atomic.AtomicReference<String> configurationProblem=new java.util.concurrent.atomic.AtomicReference<>();
  @Transactional
  public void procesarPendientes(){
@@ -21,7 +23,10 @@ public class NotificationDispatcher {
    return; // Retain pending events until configuration is complete.
   }
   if(configurationProblem.getAndSet(null)!=null)log.info("Notification delivery configuration restored");
-  for(var n:repository.pendientes(Estado.PENDIENTE,time.now(),PageRequest.of(0,10))){
+  var pending=sendSince.equals(java.time.Instant.EPOCH)
+   ?repository.pendientes(Estado.PENDIENTE,time.now(),PageRequest.of(0,10))
+   :repository.pendientesDesde(Estado.PENDIENTE,time.now(),sendSince,PageRequest.of(0,10));
+  for(var n:pending){
    n.setIntentos(n.getIntentos()+1);
    try{
     email.enviar(n);n.setEstado(Estado.ENVIADA);n.setEnviadoAt(time.now());n.setUltimoError(null);
