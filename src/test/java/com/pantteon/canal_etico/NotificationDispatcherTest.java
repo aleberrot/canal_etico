@@ -25,6 +25,14 @@ class NotificationDispatcherTest {
  @Test void unavailableConfigurationRetainsOutboxWithoutPretendingDelivery(){
   dispatcher.procesarPendientes();verifyNoInteractions(repository);
  }
+ @Test void activationCutoffUsesFilteredQueueWithoutReplayingOlderEvents() throws Exception {
+  var cutoff=Instant.parse("2026-11-24T00:00:00Z");
+  org.springframework.test.util.ReflectionTestUtils.setField(dispatcher,"sendSince",cutoff);
+  var event=new NotificacionDenuncia();when(email.configurada()).thenReturn(true);
+  when(repository.pendientesDesde(any(),any(),eq(cutoff),any())).thenReturn(List.of(event));
+  dispatcher.procesarPendientes();verify(repository,never()).pendientes(any(),any(),any());
+  verify(email).enviar(event);assertEquals(NotificacionDenuncia.Estado.ENVIADA,event.getEstado());
+ }
  @Test void fifthFailureStopsAutomaticRetries() throws Exception {
   var n=new NotificacionDenuncia();n.setIntentos(4);when(email.configurada()).thenReturn(true);
   when(repository.pendientes(any(),any(),any())).thenReturn(List.of(n));

@@ -48,4 +48,15 @@ class GmailDeliverySelfTestTest {
   assertEquals("SELF_TEST_RECIPIENT_MISMATCH",new GmailDeliverySelfTest(sender,repository,manager,UUID.randomUUID().toString(),"other@example.invalid",false).execute());
   verify(sender,never()).send(any(MimeMessage.class));
  }
+ @Test @Transactional void pendingQueryPreservesOldEventsAndSelectsOnlyNewDueEvents(){
+  var cutoff=java.time.Instant.parse("2030-01-01T00:00:00Z");
+  for(int offset:new int[]{-1,0,1}){
+   var n=new NotificacionDenuncia();n.setEvento("NUEVA:"+UUID.randomUUID());n.setEmpresa("Empresa sintética");
+   n.setCodigo("DEN-SYNTHETIC");n.setTipo(com.pantteon.canal_etico.model.TipoDenuncia.GENERAL);
+   n.setOcurridoAt(cutoff.plusSeconds(offset));n.setProximoIntento(cutoff.plusSeconds(offset));repository.saveAndFlush(n);
+  }
+  var selected=repository.pendientesDesde(NotificacionDenuncia.Estado.PENDIENTE,cutoff,cutoff,org.springframework.data.domain.PageRequest.of(0,10));
+  assertEquals(1,selected.size());assertEquals(cutoff,selected.get(0).getOcurridoAt());
+  assertTrue(repository.countByEstadoAndOcurridoAtLessThan(NotificacionDenuncia.Estado.PENDIENTE,cutoff)>=1);
+ }
 }
