@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <system.webServer>
+    <security><requestFiltering><requestLimits maxAllowedContentLength="57671680" /></requestFiltering></security>
+    <rewrite>
+      <rules>
+        <rule name="WEBETIKO API" stopProcessing="true">
+          <match url="^api/(.*)" />
+          <action type="Rewrite" url="http://127.0.0.1:8080/api/{R:1}" />
+        </rule>
+        <rule name="Block public API documentation" stopProcessing="true">
+          <match url="^(v3/api-docs|swagger-ui)(.*)" />
+          <action type="CustomResponse" statusCode="404" statusReason="Not Found" />
+        </rule>
+        <rule name="WEBETIKO SPA" stopProcessing="true">
+          <match url=".*" />
+          <conditions logicalGrouping="MatchAll">
+            <add input="{REQUEST_FILENAME}" matchType="IsFile" negate="true" />
+            <add input="{REQUEST_FILENAME}" matchType="IsDirectory" negate="true" />
+          </conditions>
+          <action type="Rewrite" url="/index.html" />
+        </rule>
+      </rules>
+    </rewrite>
+    <httpProtocol><customHeaders>
+      <add name="X-Content-Type-Options" value="nosniff" />
+      <add name="X-Frame-Options" value="DENY" />
+    </customHeaders></httpProtocol>
+  </system.webServer>
+</configuration>

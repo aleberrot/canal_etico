@@ -38,3 +38,7 @@ build/
 .secrets/
 client_secret*.json
 gmail-token*.json
+.env.*
+!.env.example
+!.env.gmail-api.example
+backend.env

@@ -1,0 +1,21 @@
+[Unit]
+Description=WEBETIKO API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=webetiko
+Group=webetiko
+WorkingDirectory=/opt/webetiko/backend
+EnvironmentFile=/etc/webetiko/backend.env
+Environment=SERVER_ADDRESS=127.0.0.1
+ExecStart=/usr/bin/java -XX:MaxRAMPercentage=50.0 -jar /opt/webetiko/backend/canal-etico.jar
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

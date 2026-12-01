@@ -1,0 +1,50 @@
+name: webetiko
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: webetiko
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql
+      - ./db-init/00-create-app-role.sh:/docker-entrypoint-initdb.d/00-create-app-role.sh:ro
+      - ../../operations/001_baseline.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ./db-init/20-grants.sql:/docker-entrypoint-initdb.d/20-grants.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d webetiko']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 1g
+  api:
+    build:
+      context: ../..
+    restart: unless-stopped
+    env_file: backend.env
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/webetiko
+      PGUSER: webetiko_app
+      PGPASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 1g
+    stop_grace_period: 45s
+  web:
+    build:
+      context: ../../../frontend
+      args:
+        VITE_CANAL_API_URL: ${PUBLIC_ORIGIN:?Set HTTPS PUBLIC_ORIGIN}
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8088}:80'
+    depends_on:
+      - api
+volumes:
+  database:
+  uploads:
