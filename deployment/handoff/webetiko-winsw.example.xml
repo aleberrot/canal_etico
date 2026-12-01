@@ -1,0 +1,12 @@
+<service>
+  <id>WebetikoApi</id>
+  <name>WEBETIKO API</name>
+  <description>WEBETIKO API; credentials are read from a private environment file.</description>
+  <executable>C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</executable>
+  <arguments>-NoLogo -NonInteractive -File C:\Webetiko\config\Start-Webetiko.ps1</arguments>
+  <workingdirectory>C:\Webetiko\backend</workingdirectory>
+  <logpath>C:\Webetiko\logs</logpath>
+  <log mode="roll-by-size"><sizeThreshold>10240</sizeThreshold><keepFiles>5</keepFiles></log>
+  <onfailure action="restart" delay="15 sec" />
+  <stoptimeout>45 sec</stoptimeout>
+</service>

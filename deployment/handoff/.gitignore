@@ -1,0 +1,10 @@
+.env
+backend.env
+*.properties
+!application-server.example.properties
+*.p12
+*.pem
+*.key
+backups/
+data/
+logs/

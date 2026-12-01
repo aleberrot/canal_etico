@@ -75,3 +75,7 @@ Antes de activar, revisar los pendientes y definir un corte estable si se desean
 Consultar `docs/WEBETIKO_DOCUMENTACION_TECNICA.md` y `docs/WEBETIKO_REPORTE_CAMBIOS_2026-11-23.md`. La entrega no incluye claves, respaldos con denuncias ni una cesión contractual de derechos o cuentas. Las credenciales antiguas que estuvieron versionadas requieren rotación fuera de Git.
 
 Los informes fechados son evidencia histórica, no una declaración permanente del estado productivo. Persisten límites documentados del CAPTCHA en cliente y la autenticación administrativa en el navegador. Sucursales y alojamiento mantienen su alcance comercial separado de las correcciones originales. Esta documentación no cambia acuerdos de pagos, propiedad o soporte, ni acredita certificación jurídica o de seguridad.
+
+## Entrega e instalación Linux / Windows
+
+Consultar [guía de despliegue](docs/entrega/02_DESPLIEGUE.md), [arquitectura](docs/entrega/01_ARQUITECTURA.md) y [auditoría](docs/entrega/00_AUDITORIA.md). Las plantillas están en deployment/handoff. Para una base vacía existe operations/001_baseline.sql; nunca aplicarla sobre tablas existentes. PostgresSchemaExportTest permite regenerar el DDL desde las entidades.

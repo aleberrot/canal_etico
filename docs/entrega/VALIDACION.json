@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-01",
+  "backend": {
+    "suite": {
+      "tests": 76,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "passed": 74,
+    "jarBuilt": true,
+    "schemaExportTestExecutedSeparately": true,
+    "schemaCheckDatabase": "H2 PostgreSQL mode; not real PostgreSQL"
+  },
+  "frontend": {
+    "tests": 66,
+    "passed": 66,
+    "typeScript": "passed",
+    "build": "passed",
+    "buildApiOrigin": "https://api.example.invalid",
+    "truthBrowser": {
+      "passed": true,
+      "results": [
+        {
+          "width": 1280,
+          "kind": "GENERAL",
+          "popupOnClick": true,
+          "popupOnEnter": true,
+          "focusReturned": true,
+          "otherValidationPreserved": true,
+          "syntheticPosts": 1
+        },
+        {
+          "width": 1280,
+          "kind": "LEY_KARIN",
+          "popupOnClick": true,
+          "popupOnEnter": true,
+          "focusReturned": true,
+          "otherValidationPreserved": true,
+          "syntheticPosts": 1
+        },
+        {
+          "width": 375,
+          "kind": "GENERAL",
+          "popupOnClick": true,
+          "popupOnEnter": true,
+          "focusReturned": true,
+          "otherValidationPreserved": true,
+          "syntheticPosts": 1
+        },
+        {
+          "width": 375,
+          "kind": "LEY_KARIN",
+          "popupOnClick": true,
+          "popupOnEnter": true,
+          "focusReturned": true,
+          "otherValidationPreserved": true,
+          "syntheticPosts": 1
+        }
+      ],
+      "productionWrites": 0
+    },
+    "dependencyAudit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencyInstall": "Reused existing dependency installation; clean npm ci was blocked by host permissions. package/lock JSON and source texts, ignoring trailing EOF whitespace, match the downloaded snapshot."
+  },
+  "notExecuted": [
+    "Docker build/Compose runtime",
+    "Linux systemd service",
+    "Windows IIS/ARR/WinSW service",
+    "real PostgreSQL restore",
+    "customer TLS and R2 access",
+    "new production writes or email tests in this handoff"
+  ]
+}

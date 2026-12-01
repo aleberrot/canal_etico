@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+!.env.gmail-api.example
+.secrets
+target
+uploads
+*.log
+client_secret*.json
+gmail-token*.json

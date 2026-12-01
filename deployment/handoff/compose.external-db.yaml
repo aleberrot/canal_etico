@@ -1,0 +1,23 @@
+name: webetiko
+services:
+  api:
+    build:
+      context: ../..
+    restart: unless-stopped
+    env_file: backend.env
+    volumes:
+      - uploads:/app/uploads
+    mem_limit: 1g
+    stop_grace_period: 45s
+  web:
+    build:
+      context: ../../../frontend
+      args:
+        VITE_CANAL_API_URL: ${PUBLIC_ORIGIN:?Set HTTPS PUBLIC_ORIGIN}
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8088}:80'
+    depends_on:
+      - api
+volumes:
+  uploads:

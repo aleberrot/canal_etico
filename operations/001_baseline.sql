@@ -1,0 +1,17 @@
+-- WEBETIKO: ONLY AN EMPTY DATABASE. Never apply over existing tables.
+-- Generated from the entity metadata with Hibernate PostgreSQLDialect.
+-- Reviewed with H2 PostgreSQL mode; actual PostgreSQL acceptance is still required.
+BEGIN;
+create table aportes_denuncia (created_at timestamp(6) with time zone not null, denuncia_id uuid not null, id uuid not null, archivo_object_key varchar(255), informacion TEXT, nombre_archivo varchar(255), primary key (id));
+create table denuncias (created_at date, fecha_descargo date, fecha_incidente date, updated_at date, last_activity_at timestamp(6) with time zone, registered_at timestamp(6) with time zone, terminos_aceptados_at timestamp(6) with time zone, empresa_id uuid not null, id uuid not null, sucursal_id uuid, archivo_path varchar(255), codigo_unico varchar(255) not null unique, conclusiones_medidas TEXT, delito_codigo varchar(255), delito_descripcion TEXT, delito_tipificacion varchar(255), descargo TEXT, descripcion TEXT, documento_adicional_path varchar(255), email_denunciante varchar(255), estado varchar(255) not null check (estado in ('RECIBIDA','EN_REVISION','CERRADA')), informacion_adicional TEXT, nombre_archivo varchar(255), nombre_denunciado varchar(255), nombre_denunciante varchar(255), password_hash varchar(255), personas_involucradas TEXT, relacion_empresa varchar(255) not null check (relacion_empresa in ('TRABAJADOR','CLIENTE','PROVEEDOR','CONTRATISTA','SUBCONTRATISTA','OTRO')), respuesta_admin TEXT, sucursal_nombre varchar(255), telefono_denunciante varchar(255), testigos TEXT, tipo_denuncia varchar(255) not null check (tipo_denuncia in ('GENERAL','LEY_KARIN')), version_terminos varchar(255), primary key (id));
+create table empresas (activa boolean not null, created_at timestamp(6) not null, updated_at timestamp(6) not null, id uuid not null, banner varchar(255), codigo varchar(255) not null unique, correo_notificacion varchar(255) not null, logo varchar(255), nombre varchar(255) not null, primary key (id));
+create table notificaciones_denuncia (aporte boolean not null, intentos integer not null, enviado_at timestamp(6) with time zone, ocurrido_at timestamp(6) with time zone not null, proximo_intento timestamp(6) with time zone not null, id uuid not null, evento varchar(100) not null unique, codigo varchar(255) not null, empresa varchar(255) not null, estado varchar(255) not null check (estado in ('PENDIENTE','ENVIADA','FALLIDA')), sucursal varchar(255), tipo varchar(255) not null check (tipo in ('GENERAL','LEY_KARIN')), ultimo_error varchar(255), primary key (id));
+create table sucursales (activa boolean not null, empresa_id uuid not null, id uuid not null, codigo varchar(80) not null, nombre varchar(200) not null, primary key (id), unique (empresa_id, codigo));
+create index idx_aportes_denuncia_fecha on aportes_denuncia (denuncia_id, created_at);
+create index idx_notificacion_pendiente on notificaciones_denuncia (estado, proximo_intento);
+alter table if exists aportes_denuncia add constraint FKebo73jglpm5g63ujwvp2bvs2k foreign key (denuncia_id) references denuncias;
+alter table if exists denuncias add constraint FKg6s9u2efjt83981j7072y0bk6 foreign key (empresa_id) references empresas;
+alter table if exists denuncias add constraint FKrfve670vxwk4074fr2jqn6lnp foreign key (sucursal_id) references sucursales;
+alter table if exists sucursales add constraint FKton5w97opm4m88m7ifvl1mc11 foreign key (empresa_id) references empresas;
+
+COMMIT;
